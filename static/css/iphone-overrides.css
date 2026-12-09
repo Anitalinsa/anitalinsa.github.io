@@ -1,0 +1,44 @@
+/* ===== iPhone / 窄屏覆盖层 =====
+   只改「手指够不够得着」和「iOS 会不会自作主张」，不动视觉。
+   前端的编译产物（main.*.js / main.*.css）保持原样，将来重新构建前端时
+   这个文件还能继续用。
+
+   两条踩过的坑，别重复：
+   1) 给「深度思考 / 智能搜索」胶囊加高度 → 前端自己切到 collapsedToggles，
+      文字全没了；
+   2) 把右侧圆按钮从 34 撑到 44 → 那一行宽度不够，同样触发 collapsedToggles。
+   所以这里只放大**点击区**（透明伪元素），盒子尺寸一点不改，布局完全不动。 */
+
+@media (max-width: 640px) {
+  /* 1. 右侧三个圆按钮（麦克风 / 附件 / 发送）：视觉还是 34×34，指头摸到 46×46 */
+  button[class*="sendButton-"],
+  [class*="right-"] button {
+    position: relative;
+    -webkit-touch-callout: none;
+  }
+
+  button[class*="sendButton-"]::after,
+  [class*="right-"] button::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    bottom: -6px;
+    left: -6px;
+    border-radius: 50%;
+  }
+
+  /* 2. 输入框字号 16px：低于 16px Safari 一聚焦就把整页放大，而且退不回来 */
+  textarea,
+  input[type="text"],
+  input[type="search"],
+  input:not([type]) {
+    font-size: 16px !important;
+  }
+}
+
+html {
+  /* iOS 横竖屏切换时别自己放大字号 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
